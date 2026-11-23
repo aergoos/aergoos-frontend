@@ -16,8 +16,11 @@ import {
   HomeIcon,
   LucideHome,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { config } from "@/lib/config";
 
 export default function SignUpPageContents() {
+  const router = useRouter();
   const containerRef = useRef(null);
 
   const [step, setStep] = useState(1);
@@ -143,7 +146,7 @@ export default function SignUpPageContents() {
     setStep(2);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (formData.password !== formData.confirmPassword) {
@@ -155,17 +158,43 @@ export default function SignUpPageContents() {
     setIsLoading(true);
     setStatusMessage(null);
 
-    console.log("Username:", formData.username);
-    console.log("Email:", formData.email);
-    console.log("Password:", formData.password);
+    try {
+      const res = await fetch(`${config.apiBaseUrl}/users/auth/register`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          user_name: formData.username.trim(),
+          user_email: formData.email.trim(),
+          user_password: formData.password,
+        }),
+      });
 
-    setTimeout(() => {
-      setIsLoading(false);
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        throw new Error(data.error || data.message || "Registration failed");
+      }
+
       setStatusMessage({
         type: "success",
-        text: "Account created successfully!",
+        text: data.message || "Account created! Redirecting to verification...",
       });
-    }, 1200);
+
+      sessionStorage.setItem("pendingEmail", formData.email.trim());
+
+      setTimeout(() => {
+        router.push("/signup/confirm");
+      }, 1000);
+    } catch (err) {
+      setStatusMessage({
+        type: "error",
+        text: err.message || "Something went wrong. Please try again.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (

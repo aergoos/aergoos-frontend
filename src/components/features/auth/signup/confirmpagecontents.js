@@ -8,6 +8,7 @@ import { useGSAP } from "@gsap/react";
 import Container from "@/components/ui/container";
 import Demo from "@/components/ui/demo";
 import { ArrowLeft, ArrowRight, RotateCw, CheckCircle2 } from "lucide-react";
+import { config } from "@/lib/config";
 
 export default function ConfirmPageContents() {
   const router = useRouter();
@@ -20,7 +21,6 @@ export default function ConfirmPageContents() {
   const [statusMessage, setStatusMessage] = useState(null);
   const [resendTimer, setResendTimer] = useState(45);
   const canResend = resendTimer === 0;
-
 
   useEffect(() => {
     if (resendTimer <= 0) return;
@@ -37,7 +37,6 @@ export default function ConfirmPageContents() {
       inputRefs.current[0].focus();
     }
   }, []);
-
 
   useGSAP(
     () => {
@@ -58,7 +57,7 @@ export default function ConfirmPageContents() {
           duration: 0.45,
           clearProps: "all",
         },
-        "<0.1"
+        "<0.1",
       );
 
       // right side
@@ -70,7 +69,7 @@ export default function ConfirmPageContents() {
           duration: 0.4,
           clearProps: "all",
         },
-        "<0.1"
+        "<0.1",
       )
         .from(
           ".gsap-back-btn",
@@ -80,7 +79,7 @@ export default function ConfirmPageContents() {
             duration: 0.4,
             clearProps: "all",
           },
-          "<"
+          "<",
         )
         .from(
           ".gsap-heading",
@@ -90,7 +89,7 @@ export default function ConfirmPageContents() {
             duration: 0.45,
             clearProps: "all",
           },
-          "-=0.25"
+          "-=0.25",
         )
         .from(
           ".gsap-subheading",
@@ -100,7 +99,7 @@ export default function ConfirmPageContents() {
             duration: 0.4,
             clearProps: "all",
           },
-          "-=0.2"
+          "-=0.2",
         )
         .from(
           ".gsap-form-item",
@@ -111,15 +110,13 @@ export default function ConfirmPageContents() {
             duration: 0.45,
             clearProps: "all",
           },
-          "-=0.2"
+          "-=0.2",
         );
     },
-    { scope: containerRef }
+    { scope: containerRef },
   );
 
-
   const handleOtpChange = (index, value) => {
-
     const cleanValue = value.replace(/\D/g, "");
     if (errorMessage) setErrorMessage("");
     if (statusMessage) setStatusMessage(null);
@@ -142,12 +139,10 @@ export default function ConfirmPageContents() {
     updatedOtp[index] = cleanValue;
     setOtp(updatedOtp);
 
-
     if (cleanValue && index < 5 && inputRefs.current[index + 1]) {
       inputRefs.current[index + 1].focus();
     }
   };
-
 
   const handleKeyDown = (index, e) => {
     if (e.key === "Backspace") {
@@ -172,7 +167,10 @@ export default function ConfirmPageContents() {
 
   const handlePaste = (e) => {
     e.preventDefault();
-    const pasteData = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+    const pasteData = e.clipboardData
+      .getData("text")
+      .replace(/\D/g, "")
+      .slice(0, 6);
     if (!pasteData) return;
 
     const updatedOtp = [...otp];
@@ -187,7 +185,6 @@ export default function ConfirmPageContents() {
     }
   };
 
-
   const handleResend = () => {
     if (!canResend) return;
     setResendTimer(45);
@@ -198,8 +195,7 @@ export default function ConfirmPageContents() {
     });
   };
 
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const fullCode = otp.join("");
 
@@ -208,23 +204,54 @@ export default function ConfirmPageContents() {
       return;
     }
 
+    const userEmail = sessionStorage.getItem("pendingEmail");
+    if (!userEmail) {
+      setErrorMessage("Session expired. Please sign up again.");
+      return;
+    }
+
     setIsLoading(true);
     setErrorMessage("");
     setStatusMessage(null);
 
-    console.log("Confirmation Code:", fullCode);
+    try {
+      const res = await fetch(
+        `${config.apiBaseUrl}/users/auth/verify-register`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            user_email: userEmail,
+            otp: fullCode,
+          }),
+        },
+      );
 
-    setTimeout(() => {
-      setIsLoading(false);
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        throw new Error(
+          data.error || data.message || "Invalid or expired code",
+        );
+      }
+
+      sessionStorage.removeItem("pendingEmail");
+
       setStatusMessage({
         type: "success",
-        text: "Code verified successfully! Welcome to Aergoos.",
+        text: data.message || "Code verified successfully! Welcome to Aergoos.",
       });
 
       setTimeout(() => {
         router.push("/signin");
       }, 1200);
-    }, 1200);
+    } catch (err) {
+      setErrorMessage(err.message || "Verification failed. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -271,7 +298,8 @@ export default function ConfirmPageContents() {
                 Confirm Code
               </h1>
               <p className="font-JetBrainReg text-black/70 text-sm md:text-base mt-2 gsap-subheading">
-                We sent a 6-digit confirmation code to your email. Enter it below to activate your account.
+                We sent a 6-digit confirmation code to your email. Enter it
+                below to activate your account.
               </p>
             </div>
 
@@ -373,8 +401,6 @@ export default function ConfirmPageContents() {
                   )}
                 </button>
               </div>
-
-
             </form>
           </div>
         </div>
