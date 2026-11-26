@@ -179,7 +179,7 @@ export default function SignUpPageContents() {
 
       setStatusMessage({
         type: "success",
-        text: data.message || "Account created! Redirecting to verification...",
+        text: "Verification code sent. Check your email to activate your account.",
       });
 
       sessionStorage.setItem("pendingEmail", formData.email.trim());

@@ -17,6 +17,7 @@ export default function ConfirmPageContents() {
 
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isResending, setIsResending] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [statusMessage, setStatusMessage] = useState(null);
   const [resendTimer, setResendTimer] = useState(45);
@@ -185,14 +186,47 @@ export default function ConfirmPageContents() {
     }
   };
 
-  const handleResend = () => {
-    if (!canResend) return;
-    setResendTimer(45);
+  const handleResend = async () => {
+    if (!canResend || isResending) return;
+
+    const userEmail = sessionStorage.getItem("pendingEmail");
+    if (!userEmail) {
+      setErrorMessage("Session expired. Please sign up again.");
+      return;
+    }
+
+    setIsResending(true);
     setErrorMessage("");
-    setStatusMessage({
-      type: "info",
-      text: "A new confirmation code has been sent to your email.",
-    });
+    setStatusMessage(null);
+
+    try {
+      const res = await fetch(
+        `${config.apiBaseUrl}/users/auth/resend-register-otp`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ user_email: userEmail }),
+        },
+      );
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        throw new Error(data.error || data.message || "Could not resend code");
+      }
+
+      setResendTimer(45);
+      setStatusMessage({
+        type: "success",
+        text: data.message || "A new confirmation code has been sent to your email.",
+      });
+    } catch (err) {
+      setErrorMessage(err.message || "Could not resend code. Please try again.");
+    } finally {
+      setIsResending(false);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -369,10 +403,11 @@ export default function ConfirmPageContents() {
                   <button
                     type="button"
                     onClick={handleResend}
-                    className="inline-flex items-center gap-1.5 text-orange hover:text-black hover:underline transition-colors cursor-pointer"
+                    disabled={isResending}
+                    className="inline-flex items-center gap-1.5 text-orange hover:text-black hover:underline transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <RotateCw className="w-3.5 h-3.5" />
-                    <span>Resend code</span>
+                    <span>{isResending ? "Sending..." : "Resend code"}</span>
                   </button>
                 ) : (
                   <span className="text-black/40 font-JetBrainLig">

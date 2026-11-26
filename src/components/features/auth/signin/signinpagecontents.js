@@ -8,9 +8,12 @@ import Container from "@/components/ui/container";
 import Input from "@/components/features/input";
 import Demo from "@/components/ui/demo";
 import { ArrowLeft, ArrowRight, Eye, EyeOff, LucideHome } from "lucide-react";
+import { config } from "@/lib/config";
+import { useRouter } from "next/navigation";
 
 export default function SignInPageContents() {
   const containerRef = useRef(null);
+  const router = useRouter();
 
   const [formData, setFormData] = useState({
     identifier: "",
@@ -105,18 +108,46 @@ export default function SignInPageContents() {
     if (statusMessage) setStatusMessage(null);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
     setStatusMessage(null);
 
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      const res = await fetch(`${config.apiBaseUrl}/users/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        // credentials: "include", // uncomment if your backend sets an HTTP-only cookie
+        body: JSON.stringify({
+          user_email: formData.identifier.trim(),
+          user_password: formData.password,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        throw new Error(data.error || data.message || "Sign in failed");
+      }
+
       setStatusMessage({
         type: "success",
-        text: "Signing you in",
+        text: data.message || "Signed in! Redirecting...",
       });
-    }, 1200);
+
+      setTimeout(() => {
+        router.push("/dashboard");
+      }, 1000);
+    } catch (err) {
+      setStatusMessage({
+        type: "error",
+        text: err.message || "Something went wrong. Please try again.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
