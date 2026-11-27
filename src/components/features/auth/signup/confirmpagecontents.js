@@ -214,7 +214,15 @@ export default function ConfirmPageContents() {
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        throw new Error(data.error || data.message || "Could not resend code");
+        const errMsg =
+          typeof data.error === "string"
+            ? data.error
+            : data.error?.message ||
+              data.message ||
+              (res.status === 429
+                ? "Too many requests. Please wait before trying again."
+                : "Could not resend code");
+        throw new Error(errMsg);
       }
 
       setResendTimer(45);
@@ -266,9 +274,15 @@ export default function ConfirmPageContents() {
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        throw new Error(
-          data.error || data.message || "Invalid or expired code",
-        );
+        const errMsg =
+          typeof data.error === "string"
+            ? data.error
+            : data.error?.message ||
+              data.message ||
+              (res.status === 429
+                ? "Too many requests. Please wait before trying again."
+                : "Invalid or expired code");
+        throw new Error(errMsg);
       }
 
       sessionStorage.removeItem("pendingEmail");

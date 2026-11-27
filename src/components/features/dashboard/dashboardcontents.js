@@ -22,7 +22,7 @@ export default function DashboardContents() {
     setErrorMessage("");
 
     try {
-      const res = await fetch(`${config.apiBaseUrl}/users/logout`, {
+      const res = await fetch(`${config.apiBaseUrl}/users/auth/logout`, {
         method: "POST",
         credentials: "include",
         headers: {

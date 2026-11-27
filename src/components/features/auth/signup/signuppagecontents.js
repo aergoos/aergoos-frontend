@@ -174,7 +174,15 @@ export default function SignUpPageContents() {
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        throw new Error(data.error || data.message || "Registration failed");
+        const errMsg =
+          typeof data.error === "string"
+            ? data.error
+            : data.error?.message ||
+              data.message ||
+              (res.status === 429
+                ? "Too many requests. Please wait before trying again."
+                : "Registration failed");
+        throw new Error(errMsg);
       }
 
       setStatusMessage({
