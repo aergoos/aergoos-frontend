@@ -110,7 +110,7 @@ export default function CustomScrollBar({
         style={{
           width: `${trackWidth}px`,
           height: `${trackHeight}px`,
-          backgroundColor: "#cbc6ba",
+          backgroundColor: "#b9d5f5",
         }}
       >
         <div
@@ -123,7 +123,7 @@ export default function CustomScrollBar({
           style={{
             width: `${trackWidth}px`,
             height: `${thumbHeight}px`,
-            backgroundColor: "#d9521d",
+            backgroundColor: "#0a3687",
             transform: "translate3d(0, 0, 0)",
           }}
         />

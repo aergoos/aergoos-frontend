@@ -31,11 +31,11 @@ export default function RootLayout({ children }) {
           }}
         />
       </head>
-      <body className=" selection:bg-cream selection:text-black ">
-        <SmoothScroll>
+      <SmoothScroll>
+        <body className=" selection:bg-darkblue selection:text-lightblue ">
           {children}
-        </SmoothScroll>
-      </body>
+        </body>
+      </SmoothScroll>
     </html>
   );
 }

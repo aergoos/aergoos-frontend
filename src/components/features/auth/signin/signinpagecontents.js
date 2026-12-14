@@ -133,11 +133,11 @@ export default function SignInPageContents() {
               wavescale={5}
             />
             <div className="absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-transparent pointer-events-none"></div>
-            <div className="absolute bottom-4 left-4 right-4 text-cream">
+            <div className="absolute bottom-4 left-4 right-4 text-white">
               <p className="font-JetBrain text-sm md:text-base leading-snug drop-shadow-sm gsap-quote-item">
                 &ldquo;Built to know, not to guess.&rdquo;
               </p>
-              <p className="font-JetBrainLig text-xs text-cream/90 mt-0.5 gsap-quote-item">
+              <p className="font-JetBrainLig text-xs text-white/90 mt-0.5 gsap-quote-item">
                 Grounds every answer in your documents &amp; live APIs.
               </p>
             </div>
@@ -147,13 +147,12 @@ export default function SignInPageContents() {
           <div className="w-full max-w-lg mx-auto order-1 lg:order-2">
             <div className="mb-8">
               <div className="flex flex-row justify-between items-center">
-                <span className="inline-flex items-center gap-2 text-xs font-JetBrain uppercase tracking-widest text-orange mb-3 gsap-badge">
-                  <span className="w-1.5 h-1.5 rounded-full bg-orange"></span>
+                <span className="text-xs text-blue font-JetBrain uppercase tracking-widest text-dabg-blue mb-3 gsap-badge">
                   Member Access
                 </span>
                 <Link
                   href="/"
-                  className="inline-flex items-center gap-1.5 text-xs font-JetBrainReg text-black hover:text-orange mb-3 transition-colors cursor-pointer gsap-back-btn group"
+                  className="inline-flex items-center gap-1.5 text-xs font-JetBrainReg text-black hover:text-dabg-blue mb-3 transition-colors cursor-pointer gsap-back-btn group"
                 >
                   <LucideHome />
                 </Link>
@@ -172,7 +171,7 @@ export default function SignInPageContents() {
                 className={`p-3.5 mb-6 rounded-xl border font-JetBrainReg text-xs flex items-center gap-2.5 ${
                   statusMessage.type === "success"
                     ? "bg-green-500/10 border-green-600/30 text-green-900"
-                    : "bg-orange/10 border-orange/30 text-orange"
+                    : "bg-blue/10 border-dabg-blue/30 text-dabg-blue"
                 }`}
               >
                 <span className="w-2 h-2 rounded-full bg-current"></span>
@@ -209,7 +208,7 @@ export default function SignInPageContents() {
                     required
                     value={formData.password}
                     onChange={handleChange}
-                    className="text-black font-JetBrainReg bg-transparent outline-none border-b-2 border-black pb-3 pr-10 focus:border-orange w-full duration-300 ease-in-out"
+                    className="text-black font-JetBrainReg bg-transparent outline-none border-b-2 border-black pb-3 pr-10 focus:border-dabg-blue w-full duration-300 ease-in-out"
                   />
                   <button
                     type="button"
@@ -235,7 +234,7 @@ export default function SignInPageContents() {
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="w-4 h-4 rounded border-2 border-black bg-cream accent-black focus:ring-0 cursor-pointer"
+                    className="w-4 h-4 rounded border-2 border-black bg-white accent-blue focus:ring-0 cursor-pointer"
                   />
                   <span className="text-black/80 group-hover:text-black transition-colors">
                     Remember me
@@ -243,14 +242,8 @@ export default function SignInPageContents() {
                 </label>
 
                 <Link
-                  href="#"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    alert(
-                      "Password reset instructions will be sent to your registered email.",
-                    );
-                  }}
-                  className="text-orange hover:text-black hover:underline transition-colors duration-200"
+                  href="/passwordreset"
+                  className="text-blue hover:text-black hover:underline transition-colors duration-200"
                 >
                   Forgot password?
                 </Link>
@@ -261,11 +254,11 @@ export default function SignInPageContents() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="w-full py-3.5 px-6 rounded-full bg-black text-cream font-JetBrain text-[16px] tracking-tight flex items-center justify-center gap-2.5 hover:bg-orange transition-all duration-300 ease-out cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+                  className="w-full py-3.5 px-6 rounded-full bg-black text-white font-JetBrain text-[16px] tracking-tight flex items-center justify-center gap-2.5 hover:bg-blue  duration-300 ease-out cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
                 >
                   {isLoading ? (
                     <span className="inline-flex items-center gap-2">
-                      <span className="w-4 h-4 border-2 border-cream border-t-transparent rounded-full animate-spin"></span>
+                      <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
                       Authenticating...
                     </span>
                   ) : (
@@ -279,7 +272,7 @@ export default function SignInPageContents() {
 
               <div className="relative my-7 flex items-center justify-center gsap-form-item">
                 <div className="w-full border-t border-black/20"></div>
-                <span className="absolute bg-cream px-3 font-JetBrainLig text-xs text-black/50 uppercase tracking-widest">
+                <span className="absolute bg-white px-3 font-JetBrainLig text-xs text-black/50 uppercase tracking-widest">
                   or continue with
                 </span>
               </div>
@@ -289,7 +282,7 @@ export default function SignInPageContents() {
                 <span>Don&apos;t have an account?</span>{" "}
                 <Link
                   href="/signup"
-                  className="font-JetBrain text-orange hover:text-black hover:underline transition-colors duration-200"
+                  className="font-JetBrain text-blue hover:text-black hover:underline transition-colors duration-200"
                 >
                   Create an account
                 </Link>

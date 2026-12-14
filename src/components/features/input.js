@@ -35,11 +35,11 @@ export default function Input({
         required={required}
         placeholder={placeholder}
         className={`placeholder:text-black/50 placeholder:font-JetBrainReg text-black font-JetBrainReg bg-transparent outline-none border-b-2 border-black pb-3 
-        focus:border-orange w-full duration-300 ease-in-out ${className}`}
+        focus:border-blue w-full duration-300 ease-in-out ${className}`}
         {...props}
       />
       {error && (
-        <span className="font-JetBrainLig text-xs text-orange mt-1">
+        <span className="font-JetBrainLig text-xs text-blue mt-1">
           {error}
         </span>
       )}

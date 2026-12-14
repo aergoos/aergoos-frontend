@@ -36,7 +36,7 @@ export default function AnimatedNavbar({ children, className = "" }) {
             ? "0 4px 20px -2px rgba(10, 10, 10, 0.06)"
             : "0 0 0 0 rgba(0, 0, 0, 0)",
           duration: immediate ? 0 : 0.5,
-          ease: "expoScale",
+          ease: "elastic.inOut",
           overwrite: "auto",
         });
       };
@@ -59,7 +59,7 @@ export default function AnimatedNavbar({ children, className = "" }) {
   return (
     <nav
       ref={navRef}
-      className={`w-full max-w-full fixed top-0 left-0 right-0 select-none z-50 flex items-center bg-cream h-16 ${className}`}
+      className={`w-full max-w-full fixed top-0 left-0 right-0 select-none z-50 flex items-center bg-cream h-14 ${className}`}
       style={{
         transform: "translateZ(0)",
         backfaceVisibility: "hidden",

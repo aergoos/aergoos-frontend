@@ -6,7 +6,7 @@ import GetStartedBtn from "../features/getstartedbtn";
 
 export default function LandingNavbar() {
   return (
-    <nav className=" absolute top-0 left-0 h-16 flex justify-center items-center w-full z-50 select-none">
+    <nav className=" absolute top-0 left-0 h-18 flex justify-center items-center w-full z-50 select-none">
       <Container>
         <div className="flex flex-row justify-between items-center relative w-full ">
           {/* logo */}
@@ -15,7 +15,7 @@ export default function LandingNavbar() {
             className="flex flex-row justify-center items-center gap-1  "
           >
             <img src="/logo/aergoosicon.svg" className=" w-9 " />
-            <h2 className=" text-[28px] text-black font-JetBrain tracking-tighter ">
+            <h2 className=" text-[28px] text-white font-JetBrain tracking-tighter ">
               AERGOOS
             </h2>
           </Link>

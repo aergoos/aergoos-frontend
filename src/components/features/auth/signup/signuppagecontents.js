@@ -17,6 +17,77 @@ import {
   LucideHome,
 } from "lucide-react";
 
+function getPasswordStrength(password) {
+  if (!password) {
+    return {
+      score: 0,
+      label: "",
+      barColor: "bg-black/15",
+      textColor: "text-black/45",
+      hint: "",
+    };
+  }
+  const hasLength = password.length >= 8;
+  const hasUpper = /[A-Z]/.test(password);
+  const hasNumber = /\d/.test(password);
+  const hasSymbol = /[^A-Za-z0-9]/.test(password);
+  const allRequired = hasLength && hasUpper && hasNumber && hasSymbol;
+
+  const missing = !hasLength
+    ? "8+ characters"
+    : !hasUpper
+      ? "an uppercase letter"
+      : !hasNumber
+        ? "a number"
+        : !hasSymbol
+          ? "a symbol"
+          : "";
+
+  const metCount = [hasLength, hasUpper, hasNumber, hasSymbol].filter(
+    Boolean,
+  ).length;
+  const score = allRequired
+    ? password.length >= 12 && /[a-z]/.test(password)
+      ? 4
+      : 3
+    : Math.min(metCount, 2);
+
+  if (score <= 1) {
+    return {
+      score: 1,
+      label: "Weak",
+      barColor: "bg-red-500",
+      textColor: "text-red-600",
+      hint: missing ? `Add ${missing}` : "",
+    };
+  }
+  if (score === 2) {
+    return {
+      score: 2,
+      label: "Fair",
+      barColor: "bg-amber-500",
+      textColor: "text-amber-600",
+      hint: missing ? `Add ${missing}` : "",
+    };
+  }
+  if (score === 3) {
+    return {
+      score: 3,
+      label: "Good",
+      barColor: "bg-blue",
+      textColor: "text-blue",
+      hint: "Meets all requirements",
+    };
+  }
+  return {
+    score: 4,
+    label: "Strong",
+    barColor: "bg-green-600",
+    textColor: "text-green-600",
+    hint: "Ready to use",
+  };
+}
+
 export default function SignUpPageContents() {
   const containerRef = useRef(null);
 
@@ -34,6 +105,7 @@ export default function SignUpPageContents() {
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
+  const passwordStrength = getPasswordStrength(formData.password);
 
   useGSAP(
     () => {
@@ -146,6 +218,14 @@ export default function SignUpPageContents() {
   const handleSubmit = (e) => {
     e.preventDefault();
 
+    if (formData.password.length < 8) {
+      setPasswordError("Password must be at least 8 characters");
+      return;
+    }
+    if (passwordStrength.score < 3) {
+      setPasswordError("Password must be at least Good strength");
+      return;
+    }
     if (formData.password !== formData.confirmPassword) {
       setPasswordError("Passwords do not match");
       return;
@@ -182,11 +262,11 @@ export default function SignUpPageContents() {
               wavescale={2.5}
             />
             <div className="absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-transparent pointer-events-none"></div>
-            <div className="absolute bottom-4 left-4 right-4 text-cream">
+            <div className="absolute bottom-4 left-4 right-4 text-white">
               <p className="font-JetBrain text-sm md:text-base leading-snug drop-shadow-sm gsap-quote-item">
                 &ldquo;Built to know, not to guess.&rdquo;
               </p>
-              <p className="font-JetBrainLig text-xs text-cream/90 mt-0.5 gsap-quote-item">
+              <p className="font-JetBrainLig text-xs text-white/90 mt-0.5 gsap-quote-item">
                 Grounds every answer in your documents &amp; live APIs.
               </p>
             </div>
@@ -196,13 +276,12 @@ export default function SignUpPageContents() {
           <div className="w-full max-w-lg mx-auto order-1 lg:order-2">
             <div className="mb-8">
               <div className="flex flex-row justify-between items-center">
-                <span className="inline-flex items-center gap-2 text-xs font-JetBrain uppercase tracking-widest text-orange mb-3 gsap-badge">
-                  <span className="w-1.5 h-1.5 rounded-full bg-orange"></span>
-                  Member Access · Step {step} of 2
+                <span className="text-xs font-JetBrain uppercase tracking-widest text-blue mb-3 gsap-badge">
+                  Member Access · Step {step}/2
                 </span>
                 <Link
                   href="/"
-                  className="inline-flex items-center gap-1.5 text-xs font-JetBrainReg text-black hover:text-orange mb-3 transition-colors cursor-pointer gsap-back-btn group"
+                  className="inline-flex items-center gap-1.5 text-xs font-JetBrainReg text-black hover:text-blue mb-3 transition-colors cursor-pointer gsap-back-btn group"
                 >
                   <LucideHome />
                 </Link>
@@ -222,7 +301,7 @@ export default function SignUpPageContents() {
                 className={`p-3.5 mb-6 rounded-xl border font-JetBrainReg text-xs flex items-center gap-2.5 ${
                   statusMessage.type === "success"
                     ? "bg-green-500/10 border-green-600/30 text-green-900"
-                    : "bg-orange/10 border-orange/30 text-orange"
+                    : "bg-blue/10 border-blue/30 text-blue"
                 }`}
               >
                 <span className="w-2 h-2 rounded-full bg-current"></span>
@@ -273,13 +352,13 @@ export default function SignUpPageContents() {
                           setAgreeTerms(e.target.checked);
                           if (stepError) setStepError("");
                         }}
-                        className="w-4 h-4 rounded border-2 border-black bg-cream accent-black focus:ring-0 cursor-pointer"
+                        className="w-4 h-4 rounded border-2 border-black bg-white accent-black focus:ring-0 cursor-pointer"
                       />
                       <span className="text-black/80 group-hover:text-black transition-colors">
                         I agree to the{" "}
                         <Link
                           href="/terms"
-                          className="underline hover:text-orange"
+                          className="underline hover:text-blue"
                           onClick={(e) => e.stopPropagation()}
                         >
                           Terms of Service
@@ -287,7 +366,7 @@ export default function SignUpPageContents() {
                         &amp;{" "}
                         <Link
                           href="/privacy"
-                          className="underline hover:text-orange"
+                          className="underline hover:text-blue"
                           onClick={(e) => e.stopPropagation()}
                         >
                           Privacy Policy
@@ -297,7 +376,7 @@ export default function SignUpPageContents() {
                   </div>
 
                   {stepError && (
-                    <p className="font-JetBrainLig text-xs text-orange mb-4">
+                    <p className="font-JetBrainLig text-xs text-blue mb-4">
                       {stepError}
                     </p>
                   )}
@@ -306,7 +385,7 @@ export default function SignUpPageContents() {
                   <div className="gsap-form-item">
                     <button
                       type="submit"
-                      className="w-full py-3.5 px-6 rounded-full bg-black text-cream font-JetBrain text-[16px] tracking-tight flex items-center justify-center gap-2.5 hover:bg-orange transition-all duration-300 ease-out cursor-pointer mt-2"
+                      className="w-full py-3.5 px-6 rounded-full bg-black text-white font-JetBrain text-[16px] tracking-tight flex items-center justify-center gap-2.5 hover:bg-blue transition-all duration-300 ease-out cursor-pointer mt-2"
                     >
                       <span>Continue</span>
                       <ArrowRight className="w-4 h-4" />
@@ -322,7 +401,7 @@ export default function SignUpPageContents() {
                   <button
                     type="button"
                     onClick={() => setStep(1)}
-                    className="inline-flex items-center gap-1.5 text-xs font-JetBrainReg text-black/60 hover:text-orange mb-4 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs font-JetBrainReg text-black/60 hover:text-blue mb-4 transition-colors cursor-pointer"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     <span>Back</span>
@@ -343,7 +422,7 @@ export default function SignUpPageContents() {
                         required
                         value={formData.password}
                         onChange={handleChange}
-                        className="text-black font-JetBrainReg bg-transparent outline-none border-b-2 border-black pb-3 pr-10 focus:border-orange w-full duration-300 ease-in-out"
+                        className="text-black font-JetBrainReg bg-transparent outline-none border-b-2 border-black pb-3 pr-10 focus:border-blue w-full duration-300 ease-in-out"
                       />
                       <button
                         type="button"
@@ -360,6 +439,35 @@ export default function SignUpPageContents() {
                         )}
                       </button>
                     </div>
+
+                    {/* realtime password strenght checker */}
+                    <div className="mt-2.5">
+                      <div className="grid grid-cols-4 gap-1.5">
+                        {[1, 2, 3, 4].map((level) => (
+                          <div
+                            key={level}
+                            className={`h-1 rounded-full transition-colors duration-300 ${
+                              passwordStrength.score >= level
+                                ? passwordStrength.barColor
+                                : "bg-black/10"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      {formData.password && (
+                        <div className="flex items-center justify-between mt-1.5 text-[11px] font-JetBrainReg">
+                          <span className={passwordStrength.textColor}>
+                            {passwordStrength.label}
+                          </span>
+                          {passwordStrength.hint && (
+                            <span className="text-black/45 font-JetBrainLig">
+                              {passwordStrength.hint}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                    {/* realtime password strenght checker */}
                   </div>
 
                   {/* Confirm Password */}
@@ -378,8 +486,8 @@ export default function SignUpPageContents() {
                         required
                         value={formData.confirmPassword}
                         onChange={handleChange}
-                        className={`text-black font-JetBrainReg bg-transparent outline-none border-b-2 pb-3 pr-10 focus:border-orange w-full duration-300 ease-in-out ${
-                          passwordError ? "border-orange" : "border-black"
+                        className={`text-black font-JetBrainReg bg-transparent outline-none border-b-2 pb-3 pr-10 focus:border-blue w-full duration-300 ease-in-out ${
+                          passwordError ? "border-blue" : "border-black"
                         }`}
                       />
                       <button
@@ -402,7 +510,7 @@ export default function SignUpPageContents() {
                       </button>
                     </div>
                     {passwordError && (
-                      <span className="font-JetBrainLig text-xs text-orange mt-1">
+                      <span className="font-JetBrainLig text-xs text-red-600 mt-1">
                         {passwordError}
                       </span>
                     )}
@@ -411,12 +519,16 @@ export default function SignUpPageContents() {
                   {/* Sign Up Button */}
                   <button
                     type="submit"
-                    disabled={isLoading}
-                    className="w-full py-3.5 px-6 rounded-full bg-black text-cream font-JetBrain text-[16px] tracking-tight flex items-center justify-center gap-2.5 hover:bg-orange transition-all duration-300 ease-out cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+                    disabled={
+                      isLoading ||
+                      formData.password.length < 8 ||
+                      passwordStrength.score < 3
+                    }
+                    className="w-full py-3.5 px-6 rounded-full bg-black text-white font-JetBrain text-[16px] tracking-tight flex items-center justify-center gap-2.5 hover:bg-blue transition-all duration-300 ease-out cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
                   >
                     {isLoading ? (
                       <span className="inline-flex items-center gap-2">
-                        <span className="w-4 h-4 border-2 border-cream border-t-transparent rounded-full animate-spin"></span>
+                        <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
                         Signing Up...
                       </span>
                     ) : (
@@ -431,7 +543,7 @@ export default function SignUpPageContents() {
 
               <div className="relative my-7 flex items-center justify-center gsap-form-item">
                 <div className="w-full border-t border-black/20"></div>
-                <span className="absolute bg-cream px-3 font-JetBrainLig text-xs text-black/50 uppercase tracking-widest">
+                <span className="absolute bg-white px-3 font-JetBrainLig text-xs text-black/50 uppercase tracking-widest">
                   or continue with
                 </span>
               </div>
@@ -441,7 +553,7 @@ export default function SignUpPageContents() {
                 <span>Already have an account?</span>{" "}
                 <Link
                   href="/signin"
-                  className="font-JetBrain text-orange hover:text-black hover:underline transition-colors duration-200"
+                  className="font-JetBrain text-blue hover:text-black hover:underline transition-colors duration-200"
                 >
                   Sign In
                 </Link>

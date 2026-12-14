@@ -1,12 +1,5 @@
-import React from "react";
-import Container from "@/components/ui/container";
+import { redirect } from "next/navigation";
 
 export default function GetStarted() {
-  return (
-    <section>
-      <Container>
-        hello
-      </Container>
-    </section>
-  );
+  redirect("/getstarted/provider");
 }

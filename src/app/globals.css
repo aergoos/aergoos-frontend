@@ -5,15 +5,19 @@
   --color-black: #0a0a0a;
   --color-orange: #d9521d;
   --color-hotorange: #ffb27c;
-  --color-white: #fffbf4;
+  --color-white: #f4f8fe;
   --color-olive: #565449;
+  --color-navy: #0a3687;
+  --color-lightblue: #b9d5f5;
+  --color-blue: #6ba4e8;
+  --color-darkblue: #0a3687;
 
   --font-JetBrain: "JetBrain", "sans-serif";
   --font-JetBrainReg: "JetBrainReg", "sans-serif";
   --font-JetBrainLig: "JetBrainLig", "sans-serif";
   --font-RedHat: "RedHat", "sans-serif";
   --font-RedHatReg: "RedHatReg", "sans-serif";
-  --font-Telma: "Telma", "sans-serif";
+  --font-Gambetta: "Gambetta", "sans-serif";
 }
 
 @font-face {
@@ -36,19 +40,22 @@
 
 @font-face {
   font-family: RedHat;
-  src: url(../../public/fonts/RedHatDisplay/RedHatDisplay_Complete/Fonts/OTF/RedHatDisplay-Black.otf);
+  src: url(../../public/fonts/RedHatDisplay/RedHatDisplay_Complete/Fonts/OTF/RedHatDisplay-Black.otf)
+    format("opentype");
 }
 @font-face {
   font-family: RedHatReg;
-  src: url(../../public/fonts/RedHatDisplay/RedHatDisplay_Complete/Fonts/OTF/RedHatDisplay-SemiBold.otf);
+  src: url(../../public/fonts/RedHatDisplay/RedHatDisplay_Complete/Fonts/OTF/RedHatDisplay-SemiBold.otf)
+    format("opentype");
 }
 @font-face {
-  font-family: Telma;
-  src: url(../../public/fonts/Telma_Complete/Telma_Complete/Fonts/OTF/Telma-Medium.otf);
+  font-family: Gambetta;
+  src: url(../../public/fonts/Gambetta_Complete/Gambetta_Complete/Fonts/OTF/Gambetta-Medium.otf)
+    format("opentype");
 }
 
 body {
-  background-color: #ffffe7;
+  background-color: #f4f8fe;
 }
 
 /* .tilt {

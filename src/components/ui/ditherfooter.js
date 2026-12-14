@@ -5,19 +5,18 @@ import Link from "next/link";
 
 const PRESETS = {
   aergoos: {
-    paper: "#ffffe7",
-    ink: "#0A0A0A",
-    muted: "rgba(10, 10, 10, 0.65)",
-    line: "rgba(10, 10, 10, 0.12)",
-    heart: "#d9521d",
+    paper: "#fffbf4",
+    ink: "#0a3687",
+    muted: "rgba(10, 54, 135, 0.65)",
+    line: "rgba(10, 54, 135, 0.14)",
+    heart: "#0a3687",
     tones: [
-      "#ffffe7",
-      "#fedcbd",
-      "#ffb27c",
-      "#f07f47",
-      "#d9521d",
-      "#7d2a0d",
-      "#0A0A0A",
+      "#fffbf4",
+      "#b9d5f5",
+      "#6ba4e8",
+      "#3a6db7",
+      "#0a3687",
+      "#061f52",
     ],
   },
   ember: {
@@ -176,18 +175,18 @@ const RDF_CSS = `
 .rdf-logo:hover .rdf-mist-a{transform:translateX(4px)}
 .rdf-logo:hover .rdf-mist-b{transform:translateX(-5px)}
 .rdf-tag{margin:0;max-width:34ch;font-family:var(--rdf-tag-font,var(--rdf-sans));font-size:var(--rdf-tag-size,14px);line-height:1.6;color:var(--rdf-muted);text-wrap:pretty}
-.rdf-col h3{margin:4px 0 18px;font-family:var(--rdf-heading-font,var(--rdf-mono));font-size:var(--rdf-heading-size,11.5px);font-weight:600;line-height:1;letter-spacing:var(--rdf-heading-tracking,-0.05em);text-transform:uppercase;color:var(--rdf-accent)}
+.rdf-col h3{margin:4px 0 18px;font-family:var(--rdf-heading-font,var(--rdf-mono));font-size:var(--rdf-heading-size,11.5px);font-weight:600;line-height:1;letter-spacing:var(--rdf-heading-tracking,-0.05em);text-transform:uppercase;color:var(--rdf-heading-color,var(--rdf-accent))}
 .rdf-col ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--rdf-link-gap,7px)}
 .rdf-link{position:relative;display:inline-flex;align-items:center;gap:8px;color:var(--rdf-muted);text-decoration:none;font-family:var(--rdf-link-font,var(--rdf-sans));font-size:var(--rdf-link-size,14px);line-height:1.35;letter-spacing:-.005em;transition:color .3s ease,transform .5s cubic-bezier(.2,.7,.1,1)}
-.rdf-link::before{content:"";position:absolute;left:-12px;top:50%;width:7px;height:1px;background:var(--rdf-accent);transform:scaleX(0);transform-origin:0 50%;transition:transform .45s cubic-bezier(.2,.7,.1,1)}
-.rdf-link:hover{color:var(--rdf-ink);transform:translateX(7px)}
+.rdf-link::before{content:"";position:absolute;left:-12px;top:50%;width:7px;height:1px;background:var(--rdf-hover-color,var(--rdf-accent));transform:scaleX(0);transform-origin:0 50%;transition:transform .45s cubic-bezier(.2,.7,.1,1)}
+.rdf-link:hover{color:var(--rdf-hover-color,var(--rdf-ink));transform:translateX(7px)}
 .rdf-link:hover::before{transform:scaleX(1)}
 .rdf-badge{font:600 9px/1 var(--rdf-mono);letter-spacing:.1em;text-transform:uppercase;padding:3px 6px 2px;border-radius:99px;color:var(--rdf-accent);background:color-mix(in srgb,var(--rdf-accent) 15%,transparent)}
 .rdf-link:focus-visible,.rdf-logo:focus-visible{outline:1px solid var(--rdf-accent);outline-offset:4px;border-radius:3px}
 .rdf-bar{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 0 clamp(48px,6vw,84px);font-family:var(--rdf-copy-font,var(--rdf-sans));font-size:var(--rdf-copy-size,13px);color:var(--rdf-muted);border-top:1px solid var(--rdf-line)}
 .rdf-bar p{margin:0}
 .rdf-scene{position:relative;z-index:1;width:100%;height:var(--rdf-scene-min);min-height:var(--rdf-scene-min);margin-top:-36px;overflow:hidden;flex:1 1 auto}
-.rdf-scene canvas{position:absolute;left:0;bottom:0;display:block;width:100%;max-width:none;image-rendering:pixelated;image-rendering:crisp-edges}
+.rdf-scene canvas{position:absolute;left:0;bottom:0;display:block;width:100%;max-width:none}
 .rdf-alt{position:absolute;left:0;top:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .35s ease;font:500 10.5px/1 var(--rdf-mono);letter-spacing:.08em;color:var(--rdf-ink)}
 .rdf-alt i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--rdf-accent);box-shadow:0 0 0 2px var(--rdf-paper),0 0 8px var(--rdf-accent)}
 .rdf-alt b{position:absolute;left:-.5px;bottom:6px;width:1px;height:26px;background:var(--rdf-accent);opacity:.75}
@@ -231,6 +230,14 @@ export default function DitherFooter({
   copyright,
   preset = "aergoos",
   palette,
+  bgColor,
+  textColor,
+  mutedColor,
+  lineColor,
+  accentColor,
+  headingColor,
+  hoverColor,
+  tones: tonesProp,
   seed = 23,
   ridges = 7,
   pixel = 2,
@@ -299,8 +306,18 @@ export default function DitherFooter({
   }, [columns, pricingHref, docsHref, resourcesHref, aboutHref, contactHref, privacyHref, termsHref, securityHref]);
 
   const base = preset === "auto" ? (dark ? PRESETS.aergoos : PRESETS.aergoos) : PRESETS[preset] || PRESETS.aergoos;
-  const colors = { ...base, ...(palette || {}) };
+  const colors = {
+    ...base,
+    ...(palette || {}),
+    ...(bgColor ? { paper: bgColor } : {}),
+    ...(textColor ? { ink: textColor } : {}),
+    ...(mutedColor ? { muted: mutedColor } : {}),
+    ...(lineColor ? { line: lineColor } : {}),
+    ...(accentColor ? { heart: accentColor } : {}),
+    ...(Array.isArray(tonesProp) && tonesProp.length >= 2 ? { tones: tonesProp } : {}),
+  };
   const tones = colors.tones && colors.tones.length >= 2 ? colors.tones : base.tones;
+  const accent = accentColor || tones[Math.max(1, tones.length - 3)];
   const deep = tones[Math.max(1, tones.length - 2)];
   const layers = Math.max(2, Math.min(9, Math.round(ridges)));
 
@@ -382,8 +399,21 @@ export default function DitherFooter({
     if (!ctx) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const pal = new Uint32Array(tones.map((t) => rdfPack(rdfHex(t) || [128, 128, 128])));
-    const nTones = pal.length;
+    const rawRgb = tones.map((t) => rdfHex(t) || [128, 128, 128]);
+    const smoothPal = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      const pos = (i / 255) * Math.max(rawRgb.length - 1, 1);
+      const idx = Math.min(Math.max(rawRgb.length - 2, 0), Math.floor(pos));
+      const nextIdx = Math.min(rawRgb.length - 1, idx + 1);
+      const frac = pos - idx;
+      const a = rawRgb[idx];
+      const b = rawRgb[nextIdx];
+      smoothPal[i] = rdfPack([
+        Math.round(a[0] + (b[0] - a[0]) * frac),
+        Math.round(a[1] + (b[1] - a[1]) * frac),
+        Math.round(a[2] + (b[2] - a[2]) * frac),
+      ]);
+    }
 
     let p = 2, cols = 1, rows = 1, margin = 2;
     let img = null, buf = new Uint32Array(0);
@@ -401,7 +431,7 @@ export default function DitherFooter({
       toneBase[i] = 0.16 + 0.76 * Math.pow(k[i], 1.6);
     }
 
-    let raf = 0, visible = true, awake = true;
+    let raf = 0, visible = false, awake = false;
     let lastDraw = 0, lastTick = 0;
     let tx = 0, ty = 0, ex = 0, ey = 0;
     let inside = false, clear = 0, pt = 0, pe = 0;
@@ -493,51 +523,129 @@ export default function DitherFooter({
       const r = Math.max(1, o.radius / p);
       const r2 = r * r;
 
+      const fadeInv = 1 / Math.max(fadeTo, 1e-4);
+      const skyStart = rows * 0.15;
+      const skySpanInv = 1 / Math.max(rows * 0.45, 1e-4);
+      const hasClear = clear > 0.01;
+      const liftBias = lift * 0.55;
+      const mistGlow = 0.09 * (1 - lift);
+
       for (let y = 0; y < rows; y++) {
-        const fade = rdfSmooth(0, fadeTo, y);
+        let fT = y * fadeInv;
+        if (fT > 1) fT = 1;
+        const fade = fT * fT * (3 - 2 * fT);
         const frow = (y >> 1) * fw;
-        const by = (y & 7) * 8;
         const dyc = (y - ey) * 1.5;
+        const dyc2 = dyc * dyc;
+        const rowOff = y * cols;
+
+        let skyT = (y - skyStart) * skySpanInv;
+        if (skyT < 0) skyT = 0;
+        else if (skyT > 1) skyT = 1;
+        const skyToneBase = 0.05 * skyT * skyT * (3 - 2 * skyT);
+
         for (let x = 0; x < cols; x++) {
           let L = -1;
+          let cov = 1;
           for (let i = layers - 1; i >= 0; i--) {
-            if (y >= colTop[i * cols + x]) {
+            const top = colTop[i * cols + x];
+            if (y + 1 > top) {
               L = i;
+              cov = y >= top ? 1 : y + 1 - top;
               break;
             }
           }
-          let tone = 0, mk = 0.3;
+
+          const fogVal = fog[frow + (x >> 1)] * mistK;
+          let clearAmt = 0;
+          if (hasClear) {
+            const dx = x - ex;
+            const q = (dx * dx + dyc2) / r2;
+            if (q < 4) clearAmt = clear * Math.exp(-q);
+          }
+
+          let tone;
           if (L >= 0) {
             const kk = k[L];
-            const d = y - colTop[L * cols + x];
-            const depth = colPool[L * cols + x];
-            const crest = 1 - rdfSmooth(0, depth, d) * (0.88 - 0.45 * kk);
-            tone = toneBase[L] * crest;
-            const sl = colSlope[L * cols + x] * 0.06;
-            tone += (sl < -0.2 ? -0.2 : sl > 0.2 ? 0.2 : sl) * (1 - rdfSmooth(0, depth * 0.5, d));
-            tone += (rdfHash(x + Math.round(colTop[L * cols + x] * 7), d | 0, L) - 0.5) * 0.07 * kk;
+            const off = L * cols + x;
+            let d = y - colTop[off];
+            if (d < 0) d = 0;
+            const depth = colPool[off];
+            let u = d / depth;
+            if (u > 1) u = 1;
+            const su = u * u * (3 - 2 * u);
+            tone = toneBase[L] * (1 - su * (0.88 - 0.45 * kk));
+            let sl = colSlope[off] * 0.06;
+            if (sl < -0.2) sl = -0.2;
+            else if (sl > 0.2) sl = 0.2;
+            let u2 = (d * 2) / depth;
+            if (u2 > 1) u2 = 1;
+            tone += sl * (1 - u2 * u2 * (3 - 2 * u2));
             tone *= rev[L];
-            mk = 0.95 - 0.5 * kk;
-          } else {
-            tone = 0.05 * rdfSmooth(rows * 0.15, rows * 0.6, y);
-          }
-
-          let m = fog[frow + (x >> 1)] * mistK * mk;
-          if (clear > 0.01) {
-            const dx = x - ex;
-            const q = (dx * dx + dyc * dyc) / r2;
-            if (q < 4) {
-              const c = clear * Math.exp(-q);
-              m *= 1 - c * 0.92;
-              if (L >= 0) tone += c * 0.16 * rev[L];
+            let m = fogVal * (0.95 - 0.5 * kk);
+            if (clearAmt > 0) {
+              m *= 1 - clearAmt * 0.92;
+              tone += clearAmt * 0.16 * rev[L];
             }
-          }
-          if (tone > 0.93) tone = 0.93;
-          m += lift * 0.55;
-          if (m > 1) m = 1;
-          tone = (tone * (1 - m) + 0.09 * m * (1 - lift)) * fade;
+            if (tone > 0.93) tone = 0.93;
+            m += liftBias;
+            if (m > 1) m = 1;
+            tone = (tone * (1 - m) + mistGlow * m) * fade;
 
-          buf[y * cols + x] = pal[rdfDither(tone, nTones, RDF_BAYER[by + (x & 7)])];
+            // Subpixel anti-aliasing only on the ~1px crest edge
+            if (cov < 1) {
+              let L2 = -1;
+              for (let i = L - 1; i >= 0; i--) {
+                if (y + 1 > colTop[i * cols + x]) {
+                  L2 = i;
+                  break;
+                }
+              }
+              let backTone;
+              if (L2 >= 0) {
+                const kk2 = k[L2];
+                const off2 = L2 * cols + x;
+                let d2 = y - colTop[off2];
+                if (d2 < 0) d2 = 0;
+                const depth2 = colPool[off2];
+                let bu = d2 / depth2;
+                if (bu > 1) bu = 1;
+                backTone = toneBase[L2] * (1 - bu * bu * (3 - 2 * bu) * (0.88 - 0.45 * kk2));
+                let sl2 = colSlope[off2] * 0.06;
+                if (sl2 < -0.2) sl2 = -0.2;
+                else if (sl2 > 0.2) sl2 = 0.2;
+                let bu2 = (d2 * 2) / depth2;
+                if (bu2 > 1) bu2 = 1;
+                backTone += sl2 * (1 - bu2 * bu2 * (3 - 2 * bu2));
+                backTone *= rev[L2];
+                let m2 = fogVal * (0.95 - 0.5 * kk2);
+                if (clearAmt > 0) {
+                  m2 *= 1 - clearAmt * 0.92;
+                  backTone += clearAmt * 0.16 * rev[L2];
+                }
+                if (backTone > 0.93) backTone = 0.93;
+                m2 += liftBias;
+                if (m2 > 1) m2 = 1;
+                backTone = (backTone * (1 - m2) + mistGlow * m2) * fade;
+              } else {
+                let m2 = fogVal * 0.3;
+                if (clearAmt > 0) m2 *= 1 - clearAmt * 0.92;
+                m2 += liftBias;
+                if (m2 > 1) m2 = 1;
+                backTone = (skyToneBase * (1 - m2) + mistGlow * m2) * fade;
+              }
+              tone = backTone + (tone - backTone) * cov;
+            }
+          } else {
+            let m = fogVal * 0.3;
+            if (clearAmt > 0) m *= 1 - clearAmt * 0.92;
+            m += liftBias;
+            if (m > 1) m = 1;
+            tone = (skyToneBase * (1 - m) + mistGlow * m) * fade;
+          }
+
+          const idx = tone <= 0 ? 0 : tone >= 1 ? 255 : (tone * 255 + 0.5) | 0;
+          buf[rowOff + x] = smoothPal[idx];
         }
       }
       ctx.putImageData(img, 0, 0);
@@ -581,15 +689,15 @@ export default function DitherFooter({
 
     const loop = (now) => {
       raf = 0;
-      if (!visible) return;
+      if (!visible || document.hidden) return;
       if (revealAt.current === null) {
         raf = requestAnimationFrame(loop);
         return;
       }
-      // Throttle slow ambient drift to 28-30fps when idle to save CPU & battery
+      // Cap frame rate: ~30fps when interacting/revealing, ~20fps on slow ambient drift
       const isBusy = busy();
-      const minInterval = isBusy ? 16 : 35;
-      if (isBusy || now - lastDraw >= minInterval) {
+      const minInterval = isBusy ? 32 : 50;
+      if (now - lastDraw >= minInterval) {
         draw(now);
         lastDraw = now;
       }
@@ -655,12 +763,26 @@ export default function DitherFooter({
     });
     ro.observe(scene);
 
+    const onVisibility = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      } else if (visible) {
+        lastTick = 0;
+        wake();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
     const io = new IntersectionObserver(
       (entries) => {
-        visible = entries[0] ? entries[0].isIntersecting : true;
+        visible = entries[0] ? entries[0].isIntersecting : false;
         if (visible) {
           lastTick = 0;
           wake();
+        } else {
+          cancelAnimationFrame(raf);
+          raf = 0;
         }
       },
       { rootMargin: "150px" }
@@ -671,6 +793,7 @@ export default function DitherFooter({
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("resize", onWindowResize);
       window.removeEventListener("orientationchange", onWindowResize);
       root.removeEventListener("pointermove", onMove);
@@ -691,6 +814,7 @@ export default function DitherFooter({
       className={`rdf-root${inView ? " rdf-in" : ""}${className ? " " + className : ""}`}
       style={{
         minHeight: height,
+        backgroundColor: colors.paper?.startsWith("#") ? colors.paper : "#" + colors.paper,
         "--rdf-scene-min": sceneMinHeight,
         "--rdf-paper": colors.paper?.startsWith("#") ? colors.paper : "#" + colors.paper,
         "--rdf-ink": colors.ink?.startsWith("#") ? colors.ink : "#" + colors.ink,
@@ -698,7 +822,9 @@ export default function DitherFooter({
         "--rdf-line": colors.line,
         "--rdf-heart": colors.heart,
         "--rdf-deep": deep,
-        "--rdf-accent": tones[Math.max(1, tones.length - 3)],
+        "--rdf-accent": accent,
+        ...(headingColor ? { "--rdf-heading-color": headingColor } : {}),
+        ...(hoverColor ? { "--rdf-hover-color": hoverColor } : {}),
         "--rdf-n": resolvedColumns.length,
         "--rdf-max": maxWidth,
         "--rdf-sans": resolveFont(fontFamily, SANS_STACK),
