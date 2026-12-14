@@ -1,5 +1,6 @@
 import "./globals.css";
 import SmoothScroll from "@/components/features/smoothscroll";
+import { AuthProvider } from "@/components/features/auth/authprovider";
 
 export const metadata = {
   title: "Create Next App",
@@ -31,11 +32,11 @@ export default function RootLayout({ children }) {
           }}
         />
       </head>
-      <SmoothScroll>
-        <body className=" selection:bg-darkblue selection:text-lightblue ">
+      <body className=" selection:bg-cream selection:text-black ">
+        <SmoothScroll>
           {children}
-        </body>
-      </SmoothScroll>
+        </SmoothScroll>
+      </body>
     </html>
   );
 }
