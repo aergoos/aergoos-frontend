@@ -32,7 +32,7 @@ export default function RootLayout({ children }) {
           }}
         />
       </head>
-      <body className=" selection:bg-cream selection:text-black ">
+      <body className=" selection:bg-blue selection:text-white ">
         <AuthProvider>
           <SmoothScroll>{children}</SmoothScroll>
         </AuthProvider>

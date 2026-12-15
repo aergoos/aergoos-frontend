@@ -10,7 +10,7 @@ export const metadata = {
 
 export default function ConfirmPage() {
   return (
-    <section className="min-h-screen bg-cream text-black flex flex-col justify-between selection:bg-orange selection:text-cream">
+    <section className="min-h-screen bg-white text-black flex flex-col justify-between selection:bg-blue selection:text-white">
       <ConfirmPageContents />
       <Footer />
     </section>

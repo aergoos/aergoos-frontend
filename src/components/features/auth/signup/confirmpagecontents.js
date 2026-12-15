@@ -228,14 +228,25 @@ export default function ConfirmPageContents() {
       setResendTimer(45);
       setStatusMessage({
         type: "success",
-        text: data.message || "A new confirmation code has been sent to your email.",
+        text:
+          data.message ||
+          "A new confirmation code has been sent to your email.",
       });
     } catch (err) {
-      setErrorMessage(err.message || "Could not resend code. Please try again.");
+      setErrorMessage(
+        err.message || "Could not resend code. Please try again.",
+      );
     } finally {
       setIsResending(false);
     }
   };
+
+  useEffect(() => {
+    const userEmail = sessionStorage.getItem("pendingEmail");
+    if (!userEmail) {
+      router.replace("/signup");
+    }
+  }, [router]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -294,7 +305,7 @@ export default function ConfirmPageContents() {
 
       setTimeout(() => {
         router.push("/signin");
-      }, 1200);
+      }, 1000);
     } catch (err) {
       setErrorMessage(err.message || "Verification failed. Please try again.");
     } finally {
@@ -330,13 +341,12 @@ export default function ConfirmPageContents() {
           <div className="w-full max-w-lg mx-auto order-1 lg:order-2">
             <div className="mb-8">
               <div className="flex flex-row justify-between items-center">
-                <span className="inline-flex items-center gap-2 text-xs font-JetBrain uppercase tracking-widest text-orange mb-3 gsap-badge">
-                  <span className="w-1.5 h-1.5 rounded-full bg-orange"></span>
+                <span className="inline-flex items-center gap-2 text-xs font-JetBrain uppercase tracking-widest text-blue mb-3 gsap-badge">
                   Security Verification · Step 3 of 3
                 </span>
                 <Link
                   href="/signup"
-                  className="inline-flex items-center gap-1.5 text-xs font-JetBrainReg text-black hover:text-orange mb-3 transition-colors cursor-pointer gsap-back-btn group"
+                  className="inline-flex items-center gap-1.5 text-xs font-JetBrainReg text-black hover:text-blue mb-3 transition-colors cursor-pointer gsap-back-btn group"
                 >
                   <ArrowLeft className="w-3.5 h-3.5 transition-transform duration-200 group-hover:-translate-x-1" />
                   <span>Back</span>
@@ -356,7 +366,7 @@ export default function ConfirmPageContents() {
                 className={`p-3.5 mb-6 rounded-xl border font-JetBrainReg text-xs flex items-center gap-2.5 ${
                   statusMessage.type === "success"
                     ? "bg-green-500/10 border-green-600/30 text-green-900"
-                    : "bg-orange/10 border-orange/30 text-orange"
+                    : "bg-blue/10 border-blue/30 text-blue"
                 }`}
               >
                 {statusMessage.type === "success" ? (
@@ -394,7 +404,7 @@ export default function ConfirmPageContents() {
                       className={`h-14 sm:h-16 text-center font-JetBrain text-2xl sm:text-3xl bg-transparent outline-none border-b-2 transition-all duration-200 ${
                         digit
                           ? "border-black font-semibold text-black"
-                          : "border-black/30 text-black focus:border-orange"
+                          : "border-black/30 text-black focus:border-blue"
                       }`}
                       aria-label={`Digit ${index + 1}`}
                     />
@@ -402,7 +412,7 @@ export default function ConfirmPageContents() {
                 </div>
 
                 {errorMessage && (
-                  <p className="font-JetBrainLig text-xs text-orange mt-3">
+                  <p className="font-JetBrainLig text-xs text-blue mt-3">
                     {errorMessage}
                   </p>
                 )}
@@ -418,7 +428,7 @@ export default function ConfirmPageContents() {
                     type="button"
                     onClick={handleResend}
                     disabled={isResending}
-                    className="inline-flex items-center gap-1.5 text-orange hover:text-black hover:underline transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="inline-flex items-center gap-1.5 text-blue hover:text-black hover:underline transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <RotateCw className="w-3.5 h-3.5" />
                     <span>{isResending ? "Sending..." : "Resend code"}</span>
@@ -435,7 +445,7 @@ export default function ConfirmPageContents() {
                 <button
                   type="submit"
                   disabled={isLoading || otp.join("").length < 6}
-                  className="w-full py-3.5 px-6 rounded-full bg-black text-cream font-JetBrain text-[16px] tracking-tight flex items-center justify-center gap-2.5 hover:bg-orange transition-all duration-300 ease-out cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full py-3.5 px-6 rounded-full bg-black text-cream font-JetBrain text-[16px] tracking-tight flex items-center justify-center gap-2.5 hover:bg-blue transition-all duration-300 ease-out cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isLoading ? (
                     <span className="inline-flex items-center gap-2">
