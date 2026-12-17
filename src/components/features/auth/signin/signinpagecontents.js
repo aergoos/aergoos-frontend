@@ -15,7 +15,7 @@ import { useAuth } from "@/components/features/auth/authprovider";
 export default function SignInPageContents() {
   const containerRef = useRef(null);
   const router = useRouter();
-  const { setAccessToken } = useAuth();
+  const { setAccessToken, setUserEmail } = useAuth();
 
   const [formData, setFormData] = useState({
     identifier: "",
@@ -148,6 +148,7 @@ export default function SignInPageContents() {
       }
 
       setAccessToken(accessToken);
+      setUserEmail(formData.identifier.trim());
 
       setStatusMessage({
         type: "success",

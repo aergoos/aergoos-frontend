@@ -8,7 +8,7 @@ import { config } from "@/lib/config";
 
 export default function DashboardContents() {
   const router = useRouter();
-  const { accessToken, setAccessToken } = useAuth();
+  const { accessToken, setAccessToken, setUserEmail } = useAuth();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -37,6 +37,7 @@ export default function DashboardContents() {
       }
 
       setAccessToken(null);
+      setUserEmail(null);
       router.replace("/signin");
     } catch (err) {
       setErrorMessage(err.message || "Logout failed. Please try again.");
